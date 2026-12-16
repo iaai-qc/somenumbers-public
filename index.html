@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#2563eb">
+  <title>SomeNumbers — Random Number Generator</title>
+  <meta name="description" content="SomeNumbers — generate random numbers for any purpose. Free version with Pro upgrade: statistics, record history, and more. Available for Android and iOS.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SomeNumbers — Random Number Generator">
+  <meta property="og:description" content="Generate random numbers for various purposes. Spin the wheel and see your luck unfold. Available for Android and iOS.">
+  <meta property="og:image" content="assets/icon-1024.png">
+  <link rel="icon" type="image/png" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --hero-from: hsl(214 100% 97%);
+      --hero-mid: hsl(214 87% 92%);
+      --hero-to: hsl(43 100% 97%);
+      --cta-from: hsl(224 76% 48%);
+      --cta-to: hsl(224 76% 35%);
+      --s50: #f8fafc; --s100: #f1f5f9; --s200: #e2e8f0; --s300: #cbd5e1;
+      --s400: #94a3b8; --s500: #64748b; --s600: #475569; --s700: #334155;
+      --s800: #1e293b; --s900: #0f172a;
+      --blue50: #eff6ff; --blue100: #dbeafe; --blue600: #2563eb; --blue700: #1d4ed8;
+      --amber100: #fef3c7;
+      --green500: #22c55e;
+      --radius: 0.75rem;
+      --font-head: 'Poppins', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--s700);
+      background: #fff;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    h1, h2, h3, h4 { margin: 0; font-family: var(--font-head); color: var(--s900); }
+    p { margin: 0; }
+    img { max-width: 100%; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--blue600); outline-offset: 2px; border-radius: 4px; }
+
+    .container { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+    .hidden { display: none; }
+
+    /* ---------- Header / Nav ---------- */
+    .site-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--s200);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 4rem; gap: 1rem; }
+    .brand {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: var(--font-head); font-weight: 700; font-size: 1.125rem;
+      color: var(--s900); text-decoration: none;
+    }
+    .brand img { border-radius: 8px; display: block; }
+    .nav-links { display: flex; gap: 1.5rem; }
+    .nav-links a { color: var(--s600); text-decoration: none; font-size: 0.9375rem; font-weight: 500; }
+    .nav-links a:hover { color: var(--blue600); }
+
+    /* ---------- Language switcher (flag + code + dropdown menu) ---------- */
+    .sn-lang { position: relative; }
+    .sn-lang-btn {
+      display: flex; align-items: center; gap: 4px; height: 2.25rem; padding: 0 .5rem;
+      border: 1px solid #e2e8f0; border-radius: .375rem; background: #fff;
+      color: #334155; font-size: .875rem; cursor:pointer; font-family: var(--font-body);
+    }
+    .sn-lang-btn:hover { background: #f8fafc; }
+    .sn-lang-menu {
+      position: absolute; right: 0; top: calc(100% + .5rem); width: 9.5rem;
+      background: #fff; border: 1px solid #e2e8f0; border-radius: .5rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,.12); padding: .25rem; z-index: 60;
+    }
+    .sn-lang-menu button {
+      display: flex; align-items: center; gap: .5rem; width: 100%;
+      padding: .4rem .5rem; border: 0; background: transparent; border-radius: .375rem;
+      font-size: .875rem; color: #334155; cursor: pointer; text-align: left; font-family: var(--font-body);
+    }
+    .sn-lang-menu button:hover { background: #f1f5f9; }
+    .sn-lang-menu button[aria-current="true"] { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+    .sn-lang-caret { font-size: .625rem; color: var(--s400); }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 600; font-size: 0.9375rem;
+      text-decoration: none; cursor: pointer; border: 1px solid transparent;
+      transition: background .15s ease, box-shadow .15s ease, transform .15s ease;
+      font-family: var(--font-body);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cta-from), var(--cta-to));
+      color: #fff; box-shadow: 0 4px 14px rgba(37, 78, 218, 0.25);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(37, 78, 218, 0.3); }
+    .btn-secondary { background: #fff; color: var(--s700); border-color: var(--s200); }
+    .btn-secondary:hover { background: var(--s50); }
+    .btn-dark { background: var(--s900); color: #fff; }
+    .btn-dark:hover { background: var(--s800); }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      background: linear-gradient(135deg, var(--hero-from) 0%, var(--hero-mid) 55%, var(--hero-to) 100%);
+      padding: 8rem 0 5rem;
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3rem; align-items: center; }
+    .badge {
+      display: inline-block; background: #fff; border: 1px solid var(--s200); color: var(--s600);
+      padding: 0.375rem 0.875rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0,0,0,.05);
+    }
+    .hero h1 {
+      font-weight: 700; font-size: clamp(2.5rem, 5vw, 3.5rem);
+      color: var(--s900); margin: 1rem 0;
+    }
+    .lead { font-size: 1.125rem; line-height: 1.7; color: var(--s600); max-width: 34rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+    .hero-visual { position: relative; display: flex; justify-content: center; }
+    .hero-icon {
+      width: min(280px, 68vw); height: auto; border-radius: 2rem;
+      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25); position: relative; z-index: 1;
+    }
+    .hero-blob { position: absolute; border-radius: 50%; filter: blur(40px); opacity: 0.55; z-index: 0; }
+    .hero-blob-1 { width: 220px; height: 220px; background: var(--blue100); top: -30px; left: -10px; }
+    .hero-blob-2 { width: 260px; height: 260px; background: var(--amber100); bottom: -40px; right: -20px; }
+
+    /* ---------- Sections ---------- */
+    .section { padding: 5rem 0; }
+    .section-alt { background: var(--s50); }
+    .section-head { text-align: center; max-width: 42rem; margin: 0 auto 3rem; }
+    .section-head h2 {
+      font-weight: 700; font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+      color: var(--s900); margin-bottom: 0.75rem;
+    }
+    .section-head p { color: var(--s500); font-size: 1.0625rem; line-height: 1.6; }
+
+    /* ---------- Feature cards ---------- */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .card {
+      background: #fff; border: 1px solid var(--s200); border-radius: var(--radius);
+      padding: 1.75rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    .card-icon {
+      width: 3rem; height: 3rem; display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; border-radius: 0.75rem; background: var(--blue50); margin-bottom: 1rem;
+    }
+    .card h3 {
+      font-size: 1.0625rem; font-weight: 600; color: var(--s900);
+      margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+    }
+    .card p { color: var(--s500); font-size: 0.9375rem; line-height: 1.6; }
+    .tag-pro {
+      background: linear-gradient(135deg, var(--cta-from), var(--cta-to)); color: #fff;
+      font-size: 0.6875rem; font-weight: 700; padding: 0.125rem 0.5rem;
+      border-radius: 999px; letter-spacing: 0.03em;
+    }
+
+    /* ---------- Free vs Pro ---------- */
+    .pro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: stretch; max-width: 60rem; margin: 0 auto; }
+    .plan {
+      background: #fff; border: 1px solid var(--s200); border-radius: 1rem;
+      padding: 2rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      display: flex; flex-direction: column;
+    }
+    .plan-pro {
+      border: 2px solid var(--cta-from);
+      background: linear-gradient(180deg, var(--blue50), #fff 45%);
+    }
+    .plan h3 { font-size: 1.25rem; color: var(--s900); margin-bottom: 0.25rem; }
+    .plan-intro { color: var(--s500); font-size: 0.9375rem; margin-top: 0.5rem; }
+    .plan ul { list-style: none; margin: 1.25rem 0 1.5rem; padding: 0; display: grid; gap: 0.625rem; flex: 1; }
+    .plan li {
+      display: flex; gap: 0.625rem; align-items: flex-start;
+      color: var(--s600); font-size: 0.9375rem; line-height: 1.5;
+    }
+    .plan li::before { content: "✓"; color: var(--green500); font-weight: 700; flex-shrink: 0; }
+    .plan-pro li::before { color: var(--blue600); }
+    .plan .btn { align-self: flex-start; }
+
+    /* ---------- FAQ ---------- */
+    .faq-list { max-width: 44rem; margin: 0 auto; display: grid; gap: 1rem; }
+    .faq-item {
+      background: #fff; border: 1px solid var(--s200); border-radius: var(--radius);
+      padding: 1.5rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    .faq-item h3 { font-size: 1rem; font-weight: 600; color: var(--s900); margin-bottom: 0.5rem; }
+    .faq-item p { color: var(--s500); font-size: 0.9375rem; line-height: 1.65; }
+
+    /* ---------- Download ---------- */
+    .download-box { text-align: center; }
+    .download-icon {
+      width: 96px; height: 96px; border-radius: 1.25rem;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18); margin-bottom: 1.5rem;
+    }
+    .store-row { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1.75rem; }
+
+    /* ---------- Contact ---------- */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; max-width: 56rem; margin: 0 auto; }
+    .contact-card {
+      background: #fff; border: 1px solid var(--s200); border-radius: var(--radius);
+      padding: 1.75rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    .contact-card h3 { font-size: 1.0625rem; color: var(--s900); margin-bottom: 0.5rem; }
+    .contact-card p { color: var(--s500); font-size: 0.9375rem; line-height: 1.6; margin-bottom: 1.25rem; }
+    .social-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+    /* ---------- Privacy / Terms prose ---------- */
+    .prose { max-width: 46rem; margin: 0 auto; }
+    .prose h3 { font-size: 1.0625rem; color: var(--s900); margin: 1.75rem 0 0.625rem; }
+    .prose p { color: var(--s600); line-height: 1.7; font-size: 0.9375rem; margin-bottom: 0.875rem; }
+    .prose a { color: var(--blue600); }
+    .prose .section-head { text-align: left; margin-bottom: 1.5rem; }
+
+    /* ---------- Footer ---------- */
+    .site-footer { background: var(--s900); color: #fff; padding: 3.5rem 0 2rem; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; margin-bottom: 2.5rem; }
+    .footer-brand {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: var(--font-head); font-weight: 700; font-size: 1.125rem; margin-bottom: 0.75rem;
+    }
+    .footer-brand img { border-radius: 8px; display: block; }
+    .footer-tag { color: var(--s400); font-size: 0.9375rem; line-height: 1.6; max-width: 22rem; }
+    .footer-col h4 {
+      font-size: 0.8125rem; font-weight: 600; color: var(--s300);
+      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.875rem;
+    }
+    .footer-col a { display: block; color: var(--s400); text-decoration: none; font-size: 0.9375rem; margin-bottom: 0.5rem; }
+    .footer-col a:hover { color: #fff; }
+    .footer-bottom {
+      border-top: 1px solid var(--s800); padding-top: 1.5rem;
+      display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+      color: var(--s500); font-size: 0.875rem;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 860px) {
+      .hero { padding: 7rem 0 4rem; }
+      .hero-grid { grid-template-columns: 1fr; text-align: center; }
+      .lead { margin: 0 auto; }
+      .cta-row { justify-content: center; }
+      .hero-visual { margin-top: 2.5rem; }
+      .pro-grid, .contact-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+      .section { padding: 3.5rem 0; }
+    }
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body id="top">
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="#top">
+        <img src="assets/icon-192.png" alt="" width="32" height="32">
+        <span>SomeNumbers</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pro">Pro</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="sn-lang" id="sn-lang">
+        <button type="button" class="sn-lang-btn" id="sn-lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="Choose language">
+          <span id="sn-lang-flag">🇬🇧</span><span id="sn-lang-code">EN</span><span class="sn-lang-caret">▾</span>
+        </button>
+        <div class="sn-lang-menu hidden" id="sn-lang-menu" role="menu" aria-label="Language">
+          <button type="button" data-lang="en" role="menuitem"><span>🇬🇧</span><span>English</span></button>
+          <button type="button" data-lang="fr" role="menuitem"><span>🇫🇷</span><span>Français</span></button>
+          <button type="button" data-lang="es" role="menuitem"><span>🇪🇸</span><span>Español</span></button>
+          <button type="button" data-lang="ro" role="menuitem"><span>🇷🇴</span><span>Română</span></button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="badge">Free &amp; Pro versions</span>
+          <h1>SomeNumbers</h1>
+          <p class="lead">This app helps you generate random numbers for various purposes. Spin the wheel and see your luck unfold.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.iaaiqc.somenumbers.android_iap" target="_blank" rel="noopener">Get it on Google Play</a>
+            <a class="btn btn-dark" href="https://apps.apple.com/app/id9876543210" target="_blank" rel="noopener">Download on the App Store</a>
+            <a class="btn btn-secondary" href="#features">Explore features</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-blob hero-blob-1"></div>
+          <div class="hero-blob hero-blob-2"></div>
+          <img class="hero-icon" src="assets/icon-512.png" alt="SomeNumbers app icon" width="280" height="280">
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURES ============ -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>App Features</h2>
+          <p>Everything you need to generate and manage random numbers.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-icon">🎲</div>
+            <h3>Number Generator</h3>
+            <p>Generate random numbers instantly with a spin of the wheel.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🎯</div>
+            <h3>Fixed Numbers</h3>
+            <p>Select fixed numbers to always include them in generated lists.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🎨</div>
+            <h3>Colors &amp; Music</h3>
+            <p>Set alternating colors and background music to customize your experience.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">📤</div>
+            <h3>Share Lists</h3>
+            <p>Share your generated number lists with friends in one tap.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">📊</div>
+            <h3>Statistics <span class="tag-pro">Pro</span></h3>
+            <p>Visualize various statistics about your generated numbers.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🗂️</div>
+            <h3>Record History <span class="tag-pro">Pro</span></h3>
+            <p>Save lists in a local database and filter records by various criteria.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FREE VS PRO ============ -->
+    <section id="pro" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Free vs Pro</h2>
+          <p>Upgrade to Pro for more features!</p>
+        </div>
+        <div class="pro-grid">
+          <div class="plan">
+            <h3>Free</h3>
+            <ul>
+              <li>Generate random numbers</li>
+              <li>Select fixed numbers</li>
+              <li>Alternating colors &amp; background music</li>
+              <li>Share generated lists</li>
+            </ul>
+            <a class="btn btn-secondary" href="#download">Download</a>
+          </div>
+          <div class="plan plan-pro">
+            <h3>Pro</h3>
+            <p class="plan-intro">The Pro version allows you:</p>
+            <ul>
+              <li>extend the list of numbers generated, for up to 9 in a list</li>
+              <li>increase the limit of maximum numbers up to 90</li>
+              <li>save generated list of numbers in a local database</li>
+              <li>use your preferred numbers always in a generated list</li>
+              <li>mark your lucky numbers once saved in the database</li>
+              <li>visualize various statistics</li>
+              <li>visualize your records filtered on various criteria</li>
+              <li>add records manually from other sources</li>
+            </ul>
+            <a class="btn btn-primary" href="#download">Get Pro</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section id="faq" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>Is SomeNumbers free?</h3>
+            <p>Yes. The free version includes the number generator, fixed numbers, colors and music, and sharing. Upgrade to Pro for more features like statistics and record history.</p>
+          </div>
+          <div class="faq-item">
+            <h3>What does the Pro version add?</h3>
+            <p>Pro lets you extend generated lists up to 9 numbers, raise the maximum number to 90, save lists in a local database, use preferred and lucky numbers, visualize statistics, and add records manually.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Where is my data stored?</h3>
+            <p>All records are saved in a local database on your device. The app does not require an account and does not upload your numbers to our servers.</p>
+          </div>
+          <div class="faq-item">
+            <h3>How can I get help?</h3>
+            <p>Use the in-app help screen for email support, feature requests, and bug reports, or write to us directly at iositan@hotmail.com.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Which devices are supported?</h3>
+            <p>SomeNumbers runs on Android 10 and later, and iOS 18 and later.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DOWNLOAD ============ -->
+    <section id="download" class="section section-alt">
+      <div class="container download-box">
+        <img class="download-icon" src="assets/icon-192.png" alt="" width="96" height="96">
+        <div class="section-head" style="margin-bottom:0;">
+          <h2>Download SomeNumbers</h2>
+          <p>Available for Android and iOS.</p>
+        </div>
+        <div class="store-row">
+          <a class="btn btn-dark" href="https://play.google.com/store/apps/details?id=com.iaaiqc.somenumbers.android_iap" target="_blank" rel="noopener">Get it on Google Play</a>
+          <a class="btn btn-dark" href="https://apps.apple.com/app/id9876543210" target="_blank" rel="noopener">Download on the App Store</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section id="contact" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Contact Support</h2>
+          <p>Get direct help from our team</p>
+        </div>
+        <div class="contact-grid">
+          <div class="contact-card">
+            <h3><span aria-hidden="true">✉️</span> Email Support</h3>
+            <p>Write to us and we will reply as soon as possible.</p>
+            <a class="btn btn-primary" href="mailto:iositan@hotmail.com?subject=Support%20Request%20for%20SomeNumbers%20App">Send email</a>
+          </div>
+          <div class="contact-card">
+            <h3>Follow us on social media</h3>
+            <p>News, tips, and updates about SomeNumbers.</p>
+            <div class="social-row">
+              <a class="btn btn-secondary" href="https://www.facebook.com/61583529689021" target="_blank" rel="noopener">Facebook</a>
+              <a class="btn btn-secondary" href="https://x.com/IosifTanasescu" target="_blank" rel="noopener">X</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRIVACY ============ -->
+    <section id="privacy" class="section section-alt">
+      <div class="container prose">
+        <div class="section-head">
+          <h2>Privacy</h2>
+        </div>
+        <p>SomeNumbers does not require an account. The numbers and records you create are stored in a local database on your device and are not uploaded to our servers.</p>
+        <p>The free version is supported by advertisements provided by Google AdMob. AdMob may use cookies and device identifiers to serve and measure advertisements.</p>
+        <p><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google privacy policy</a></p>
+        <p>If you have questions about this privacy notice, contact us at iositan@hotmail.com.</p>
+      </div>
+    </section>
+
+    <!-- ============ TERMS ============ -->
+    <section id="terms" class="section">
+      <div class="container prose">
+        <div class="section-head">
+          <h2>Terms of Use</h2>
+        </div>
+        <h3>Legal Notice</h3>
+        <p>The application Some Numbers was developed and is administered by IAAI Inc.</p>
+        <p>In order to use this application, you (the "User") must agree to the following terms and conditions at all times. Failure or refusal to accept these terms will prevent you from using the application.</p>
+        <p>By using the application, you acknowledge that you have read, understood, and agree to be bound by these terms and conditions.</p>
+        <p>Your continued use of the application indicates your ongoing acceptance of these terms and limitations.</p>
+        <p>If you do not agree with any of these terms, please discontinue use of the application immediately.</p>
+        <h3>Limitation of Liability</h3>
+        <p>The developers disclaim all liability for any direct, indirect, incidental, or consequential damages arising from the use or inability to use this application, including but not limited to data loss, system failure, or other damages.</p>
+        <h3>Acknowledgment</h3>
+        <p>This application's development has benefited from the expertise of various large language models (LLMs) and service providers.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img src="assets/icon-192.png" alt="" width="28" height="28">
+            <span>SomeNumbers</span>
+          </div>
+          <p class="footer-tag">Generate random numbers for various purposes.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Navigation</h4>
+          <a href="#features">Features</a>
+          <a href="#pro">Pro</a>
+          <a href="#faq">FAQ</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <a href="#privacy">Privacy</a>
+          <a href="#terms">Terms</a>
+          <a href="mailto:iositan@hotmail.com?subject=Support%20Request%20for%20SomeNumbers%20App">iositan@hotmail.com</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 IAAI Inc.</span>
+        <span>SomeNumbers</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="i18n.js" defer></script>
+</body>
+</html>
