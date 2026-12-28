@@ -202,6 +202,15 @@
     .plan li::before { content: "✓"; color: var(--green500); font-weight: 700; flex-shrink: 0; }
     .plan-pro li::before { color: var(--blue600); }
     .plan .btn { align-self: flex-start; }
+    .pro-upgrade { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 1.5rem; align-items: center; margin-top: 1rem; }
+    .pro-purchase-image {
+      display: block; width: 100%; max-height: 29rem; object-fit: contain; object-position: top;
+      border: 1px solid rgba(15, 23, 42, 0.12); border-radius: 1rem;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+    }
+    .pro-upgrade-copy .plan-intro { margin: 0 0 0.75rem; }
+    .pro-upgrade-copy p:not(.plan-intro) { color: var(--s600); font-size: 0.9375rem; line-height: 1.6; }
+    .pro-upgrade-copy .btn { margin-top: 1.25rem; }
 
     /* ---------- FAQ ---------- */
     .faq-list { max-width: 44rem; margin: 0 auto; display: grid; gap: 1rem; }
@@ -273,6 +282,8 @@
       .nav-links { display: none; }
       .feature-image-stage { min-height: 25rem; }
       .feature-image { height: 23rem; }
+      .pro-upgrade { grid-template-columns: 1fr; }
+      .pro-purchase-image { width: min(100%, 220px); max-height: 25rem; margin: 0 auto; }
     }
   </style>
 </head>
@@ -349,8 +360,8 @@
           <article class="card feature-card">
             <div class="feature-image-stage"><img class="feature-image" src="en/02-fixed-numbers.png" data-feature-image="02-fixed-numbers.png" alt="Fixed Numbers" loading="lazy" decoding="async"></div>
             <div class="feature-copy">
-              <h3>Fixed Numbers</h3>
-              <p>Select fixed numbers to always include them in generated lists.</p>
+              <h3>Fixed Numbers <span class="tag-pro">Pro</span></h3>
+              <p>Choose numbers to always include in generated lists.</p>
             </div>
           </article>
           <article class="card feature-card">
@@ -418,7 +429,6 @@
             <h3>Free</h3>
             <ul>
               <li>Generate random numbers</li>
-              <li>Select fixed numbers</li>
               <li>Alternating colors &amp; background music</li>
               <li>Share generated lists</li>
             </ul>
@@ -426,18 +436,14 @@
           </div>
           <div class="plan plan-pro">
             <h3>Pro</h3>
-            <p class="plan-intro">The Pro version allows you:</p>
-            <ul>
-              <li>extend the list of numbers generated, for up to 9 in a list</li>
-              <li>increase the limit of maximum numbers up to 90</li>
-              <li>save generated list of numbers in a local database</li>
-              <li>use your preferred numbers always in a generated list</li>
-              <li>mark your lucky numbers once saved in the database</li>
-              <li>visualize various statistics</li>
-              <li>visualize your records filtered on various criteria</li>
-              <li>add records manually from other sources</li>
-            </ul>
-            <a class="btn btn-primary" href="#download">Get Pro</a>
+            <div class="pro-upgrade">
+              <img class="pro-purchase-image" src="en/10-pro-upgrade.png" data-feature-image="10-pro-upgrade.png" alt="SomeNumbers Pro purchase screen" loading="lazy" decoding="async">
+              <div class="pro-upgrade-copy">
+                <p class="plan-intro">Pro adds fixed numbers, longer lists, saved records, and statistics.</p>
+                <p>Pro is an in-app purchase. Install SomeNumbers and open the Pro screen to see available purchase options.</p>
+                <a class="btn btn-primary" href="#download">Get the app to unlock Pro</a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -452,11 +458,11 @@
         <div class="faq-list">
           <div class="faq-item">
             <h3>Is SomeNumbers free?</h3>
-            <p>Yes. The free version includes the number generator, fixed numbers, colors and music, and sharing. Upgrade to Pro for more features like statistics and record history.</p>
+            <p>Yes. The free version includes number generation, colors and music, and sharing. Fixed numbers, statistics, and record history are Pro features, available as an in-app purchase.</p>
           </div>
           <div class="faq-item">
             <h3>What does the Pro version add?</h3>
-            <p>Pro lets you extend generated lists up to 9 numbers, raise the maximum number to 90, save lists in a local database, use preferred and lucky numbers, visualize statistics, and add records manually.</p>
+            <p>Pro adds fixed numbers, lists up to 9 numbers, a maximum number limit of 90, saved records, preferred and lucky numbers, statistics, and manual record entry.</p>
           </div>
           <div class="faq-item">
             <h3>Where is my data stored?</h3>
