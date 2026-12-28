@@ -8,8 +8,9 @@
  *    localStorage('sn-lang') → default 'en'.
  *  - applyLang() walks body text nodes (caching each original on __snOriginal),
  *    replaces a node's trimmed text when it is a dictionary key (preserving
- *    surrounding whitespace), restores English otherwise, and also swaps
- *    aria-label attributes whose value is a known key.
+ *    surrounding whitespace), restores English otherwise, swaps aria-label
+ *    and image alt attributes, and loads feature images from the active
+ *    language folder.
  *  - The switcher button updates its flag/code, marks aria-current on the
  *    menu, persists the choice, and keeps ?lang=xx in the URL.
  */
@@ -18,6 +19,10 @@
 
   window.SN_I18N = {
     es: {
+      "Screenshots": "Capturas de pantalla",
+      "A closer look at SomeNumbers on iOS and Android.": "Un vistazo más de cerca a SomeNumbers en iOS y Android.",
+      "Watch the Cup Winners video": "Ver el video de Cup Winners",
+      "Temporary demo until the SomeNumbers video is ready.": "Demostración temporal hasta que esté listo el video de SomeNumbers.",
       "Features": "Funciones",
       "Contact": "Contacto",
       "Choose language": "Elegir idioma",
@@ -45,6 +50,12 @@
       "Visualize various statistics about your generated numbers.": "Visualiza diversas estadísticas sobre los números generados.",
       "Record History": "Historial de registros",
       "Save lists in a local database and filter records by various criteria.": "Guarda listas en una base de datos local y filtra registros según diferentes criterios.",
+      "Mark Lucky Numbers": "Marca números de la suerte",
+      "Select numbers in your saved records and review their historical performance.": "Selecciona números de tus registros guardados y consulta su rendimiento histórico.",
+      "Filter Records": "Filtrar registros",
+      "Filter saved lists by system, source, and date range.": "Filtra las listas guardadas por sistema, origen y rango de fechas.",
+      "In-App Support": "Ayuda en la aplicación",
+      "Get help, share the app, and find support options in one place.": "Obtén ayuda, comparte la aplicación y encuentra opciones de asistencia en un solo lugar.",
       "Free vs Pro": "Gratis vs Pro",
       "Upgrade to Pro for more features!": "¡Pásate a Pro para obtener más funciones!",
       "Free": "Gratis",
@@ -102,6 +113,10 @@
     },
 
     fr: {
+      "Screenshots": "Captures d’écran",
+      "A closer look at SomeNumbers on iOS and Android.": "Un aperçu de SomeNumbers sur iOS et Android.",
+      "Watch the Cup Winners video": "Regarder la vidéo Cup Winners",
+      "Temporary demo until the SomeNumbers video is ready.": "Démo temporaire en attendant que la vidéo SomeNumbers soit prête.",
       "Features": "Fonctionnalités",
       "Contact": "Contact",
       "Choose language": "Choisir la langue",
@@ -129,6 +144,12 @@
       "Visualize various statistics about your generated numbers.": "Visualisez diverses statistiques sur vos nombres générés.",
       "Record History": "Historique des enregistrements",
       "Save lists in a local database and filter records by various criteria.": "Enregistrez des listes dans une base de données locale et filtrez vos enregistrements selon différents critères.",
+      "Mark Lucky Numbers": "Marquer les numéros porte-bonheur",
+      "Select numbers in your saved records and review their historical performance.": "Sélectionnez des numéros dans vos enregistrements et consultez leur historique.",
+      "Filter Records": "Filtrer les enregistrements",
+      "Filter saved lists by system, source, and date range.": "Filtrez les listes enregistrées par système, source et plage de dates.",
+      "In-App Support": "Assistance intégrée",
+      "Get help, share the app, and find support options in one place.": "Obtenez de l’aide, partagez l’application et retrouvez les options d’assistance au même endroit.",
       "Free vs Pro": "Gratuit vs Pro",
       "Upgrade to Pro for more features!": "Passez à Pro pour plus de fonctionnalités !",
       "Free": "Gratuit",
@@ -186,6 +207,10 @@
     },
 
     ro: {
+      "Screenshots": "Capturi de ecran",
+      "A closer look at SomeNumbers on iOS and Android.": "O privire mai atentă asupra SomeNumbers pe iOS și Android.",
+      "Watch the Cup Winners video": "Urmăriți videoclipul Cup Winners",
+      "Temporary demo until the SomeNumbers video is ready.": "Demonstrație temporară până când va fi gata videoclipul SomeNumbers.",
       "Features": "Funcții",
       "Contact": "Contact",
       "Choose language": "Alegeți limba",
@@ -213,6 +238,12 @@
       "Visualize various statistics about your generated numbers.": "Vizualizați diverse statistici despre numerele generate.",
       "Record History": "Istoric al înregistrărilor",
       "Save lists in a local database and filter records by various criteria.": "Salvați listele într-o bază de date locală și filtrați înregistrările după diverse criterii.",
+      "Mark Lucky Numbers": "Marchează numerele norocoase",
+      "Select numbers in your saved records and review their historical performance.": "Selectează numere din înregistrările salvate și consultă evoluția lor în timp.",
+      "Filter Records": "Filtrează înregistrările",
+      "Filter saved lists by system, source, and date range.": "Filtrează listele salvate după sistem, sursă și interval de date.",
+      "In-App Support": "Asistență în aplicație",
+      "Get help, share the app, and find support options in one place.": "Primește ajutor, distribuie aplicația și găsește opțiunile de asistență într-un singur loc.",
       "Free vs Pro": "Gratuit vs Pro",
       "Upgrade to Pro for more features!": "Treceți la Pro pentru mai multe funcționalități!",
       "Free": "Gratuit",
@@ -334,12 +365,29 @@
       else el.setAttribute('aria-label', aria);
     }
 
-    /* 3) <html lang> and document title. */
+    /* 3) Image alt attributes whose value is a known key. */
+    var imageLabels = document.querySelectorAll('img[alt]');
+    for (var imageIndex = 0; imageIndex < imageLabels.length; imageIndex++) {
+      var image = imageLabels[imageIndex];
+      if (image.__snAltOriginal === undefined) image.__snAltOriginal = image.getAttribute('alt');
+      var alt = image.__snAltOriginal;
+      if (has(dict, alt)) image.setAttribute('alt', dict[alt]);
+      else image.setAttribute('alt', alt);
+    }
+
+    /* 4) Feature screenshots are stored in language-specific folders. */
+    var localizedImages = document.querySelectorAll('img[data-feature-image]');
+    for (var localizedImageIndex = 0; localizedImageIndex < localizedImages.length; localizedImageIndex++) {
+      var featureImage = localizedImages[localizedImageIndex];
+      featureImage.setAttribute('src', lang + '/' + featureImage.getAttribute('data-feature-image'));
+    }
+
+    /* 5) <html lang> and document title. */
     document.documentElement.lang = lang;
     if (window.SN_TITLES[lang]) document.title = window.SN_TITLES[lang];
     else if (window.SN_TITLES.en) document.title = window.SN_TITLES.en;
 
-    /* 4) Switcher UI state: flag, code, aria-current. */
+    /* 6) Switcher UI state: flag, code, aria-current. */
     var flag = document.getElementById('sn-lang-flag');
     var code = document.getElementById('sn-lang-code');
     if (flag) flag.textContent = FLAGS[lang] || FLAGS.en;

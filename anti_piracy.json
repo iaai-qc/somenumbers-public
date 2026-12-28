@@ -1,7 +1,7 @@
 {
-  "block_if_sideloaded": true,
-  "block_if_jailbroken": true,
-  "block_if_no_play_services": true,
-  "block_if_debuggable": true,
+  "block_if_sideloaded": false,
+  "block_if_jailbroken": false,
+  "block_if_no_play_services": false,
+  "block_if_debuggable": false,
   "message_key": "piracy_detected"
 }
